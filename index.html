@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 출석 관리 시스템</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-light-blue: #f0f7ff; /* 밝은 파란색 배경 */
+            --primary-blue: #2563eb;   /* 강렬한 파란색 (저장 버튼) */
+            --primary-hover: #1d4ed8;
+            --white: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            /* 출결 색상 */
+            --status-ok: #10b981;
+            --status-no: #ef4444;
+            --status-late: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Pretendard', sans-serif; 
+            background-color: var(--bg-light-blue); 
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0 30px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            letter-spacing: -0.5px;
+        }
+
+        /* 입력 카드 섹션 */
+        .card {
+            background: var(--white);
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 24px;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* 출결 선택 버튼 그룹 */
+        .status-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .status-option {
+            padding: 12px;
+            border: 2px solid #f1f5f9;
+            border-radius: 12px;
+            background: #f8fafc;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            color: var(--text-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* 개별 버튼 활성화 상태 (구체적 설명 반영) */
+        .status-option[data-status="출석"].active { 
+            background: var(--status-ok); color: white; border-color: var(--status-ok); 
+        }
+        .status-option[data-status="결석"].active { 
+            background: var(--status-no); color: white; border-color: var(--status-no); 
+        }
+        .status-option[data-status="지각"].active { 
+            background: var(--status-late); color: white; border-color: var(--status-late); 
+        }
+
+        /* 저장하기 버튼 (선명한 파란색 버튼) */
+        .save-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .save-btn:hover { background-color: var(--primary-hover); }
+        .save-btn:active { transform: scale(0.98); }
+
+        /* 리스트 영역 */
+        .list-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .record-item {
+            background: var(--white);
+            padding: 16px 20px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .student-info h3 { font-size: 1rem; color: var(--text-dark); }
+        .student-info span { font-size: 0.8rem; color: var(--text-gray); }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .bg-출석 { background: #dcfce7; color: #166534; }
+        .bg-결석 { background: #fee2e2; color: #991b1b; }
+        .bg-지각 { background: #fef3c7; color: #92400e; }
+
+        @media (max-width: 480px) {
+            .card { padding: 20px; }
+            header h1 { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-user-check"></i> Attendance System</h1>
+        </header>
+
+        <!-- 입력 폼 카드 -->
+        <div class="card">
+            <label class="input-label" for="studentName">학생 성명</label>
+            <input type="text" id="studentName" placeholder="성함을 입력해주세요" autocomplete="off">
+
+            <label class="input-label">오늘의 상태</label>
+            <div class="status-container">
+                <div class="status-option" data-status="출석">
+                    <i class="fas fa-circle-check fa-lg"></i>출석
+                </div>
+                <div class="status-option" data-status="결석">
+                    <i class="fas fa-circle-xmark fa-lg"></i>결석
+                </div>
+                <div class="status-option" data-status="지각">
+                    <i class="fas fa-clock fa-lg"></i>지각
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveAttendance()">
+                <i class="fas fa-paper-plane"></i> 저장하기
+            </button>
+        </div>
+
+        <!-- 실시간 기록 리스트 -->
+        <div class="list-title">
+            <i class="fas fa-list-ul" style="color: var(--primary-blue)"></i> 
+            최근 출석 기록
+        </div>
+        <div id="attendanceList">
+            <!-- 실시간 데이터 로딩 위치 -->
+        </div>
+    </div>
+
+    <!-- Firebase SDK (ESM) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } 
+        from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+
+        // --- [중요] 본인의 Firebase 설정값을 입력하세요 ---
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY", 
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_ID",
+            appId: "YOUR_APP_ID"
+        };
+        // -----------------------------------------------
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const colRef = collection(db, "attendance_logs");
+
+        let selectedStatus = "";
+        const nameInput = document.getElementById('studentName');
+        const statusOptions = document.querySelectorAll('.status-option');
+        const listContainer = document.getElementById('attendanceList');
+
+        // 상태 선택 인터랙션
+        statusOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                statusOptions.forEach(o => o.classList.remove('active'));
+                opt.classList.add('active');
+                selectedStatus = opt.dataset.status;
+            });
+        });
+
+        // 데이터 저장 (전역 노출)
+        window.saveAttendance = async () => {
+            const name = nameInput.value.trim();
+            if (!name) return alert("학생 이름을 입력해주세요.");
+            if (!selectedStatus) return alert("상태를 선택해주세요.");
+
+            try {
+                await addDoc(colRef, {
+                    student_name: name,
+                    status: selectedStatus,
+                    created_at: serverTimestamp()
+                });
+                
+                // 성공 시 초기화
+                nameInput.value = "";
+                statusOptions.forEach(o => o.classList.remove('active'));
+                selectedStatus = "";
+            } catch (err) {
+                console.error(err);
+                alert("데이터 저장 중 오류가 발생했습니다.");
+            }
+        };
+
+        // 실시간 리스트 업데이트
+        const q = query(colRef, orderBy("created_at", "desc"));
+        onSnapshot(q, (snapshot) => {
+            listContainer.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const item = doc.data();
+                const time = item.created_at ? item.created_at.toDate().toLocaleTimeString('ko-KR', {
+                    hour: '2-digit', minute: '2-digit'
+                }) : "방금 전";
+                const date = item.created_at ? item.created_at.toDate().toLocaleDateString('ko-KR') : "";
+
+                const html = `
+                    <div class="record-item">
+                        <div class="student-info">
+                            <h3>${item.student_name}</h3>
+                            <span>${date} ${time}</span>
+                        </div>
+                        <div class="status-badge bg-${item.status}">${item.status}</div>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', html);
+            });
+        });
+    </script>
+</body>
+</html>
